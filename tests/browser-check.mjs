@@ -54,7 +54,7 @@ async function check(lang) {
     const start = Date.now();
     await page.click('#start');
     await page.waitForFunction(() =>
-      document.querySelector('#state').textContent.includes('録音中') ||
+      document.querySelector('#state').textContent.includes('文字起こし中') ||
       !document.querySelector('#error').hidden, null, { timeout: 180000 });
     assert.equal(await page.isVisible('#error'), false, await page.innerText('#error'));
     const recording = Date.now();
@@ -67,7 +67,7 @@ async function check(lang) {
     await screenshot('recording');
     await page.waitForTimeout(Math.max(0, recording + 8200 - Date.now()));
     await page.waitForSelector('#rows textarea', {timeout: 30000});
-    assert.equal(await page.innerText('#state'), '録音中');
+    assert.equal(await page.innerText('#state'), '文字起こし中');
     console.log(lang, 'text visible before stop,', Date.now() - recording, 'ms');
     await page.click('#stop');
     const stop = Date.now();
@@ -77,7 +77,7 @@ async function check(lang) {
     console.log(lang, 'finished in', Date.now() - stop, 'ms after stop', rows);
     assert.match(rows.join(' '), lang === 'ja' ? /[ぁ-んァ-ヶ一-龯]{2,}/ : /[a-z]+\s+[a-z]+/i);
     await page.waitForSelector('#save[open] #later');
-    assert.match(await page.innerText('#saveTitle'), /この端末にも保存/);
+    assert.match(await page.innerText('#saveTitle'), /文字起こしを端末に保存/);
     const [txt] = await Promise.all([
       page.waitForEvent('download'), page.click('[data-export="text"]'),
     ]);

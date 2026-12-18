@@ -57,7 +57,7 @@ try {
   await page.waitForSelector('#pause:visible, #error:visible',{timeout:180000});
   assert.equal(await page.isVisible('#error'),false,await page.innerText('#error'));
   await page.waitForSelector('#rows textarea',{timeout:120000});
-  assert.equal(await page.innerText('#state'),'録音中');
+  assert.equal(await page.innerText('#state'),'文字起こし中');
   await page.click('#pause');
   const time = await page.innerText('#time');
   await page.waitForTimeout(1400);

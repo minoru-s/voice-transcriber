@@ -102,10 +102,10 @@ footer{gap:7px;color:var(--sub);margin-top:auto;padding:12px 0 max(16px,env(safe
 #jump{padding:9px 13px;font-size:13px;position:absolute;bottom:104px;right:var(--gutter);z-index:1}
 #jump svg{width:15px;height:15px}
 #empty{width:1px;height:1px;position:absolute}
-.recorder{display:flex;align-items:center;min-width:0}
+.transcriber{display:flex;align-items:center;min-width:0}
 #time{font-variant-numeric:tabular-nums;letter-spacing:-.032em;font-weight:500;font-size:21px;line-height:1.12}
 .status{color:var(--sub);font-size:13px;margin-top:5px}
-[data-state=recording] .status{color:var(--red);font-weight:500}
+[data-state=recording] .status{color:var(--tint);font-weight:500}
 #wave{display:block;pointer-events:none}
 #settings{max-width:100%;padding:4px;border-radius:32px;font-size:14px;gap:1px}
 #settings button{gap:8px;height:36px;padding-inline:14px;min-width:0;position:relative}
@@ -119,14 +119,9 @@ footer{gap:7px;color:var(--sub);margin-top:auto;padding:12px 0 max(16px,env(safe
 #privacyHint{display:none;color:var(--sub);white-space:normal;font-size:13px;line-height:1.65;font-weight:400;text-wrap:balance}
 [data-view=draft] #privacyHint{display:flex;margin-top:clamp(16px,3.5vh,38px);padding:6px 8px;border-radius:14px}
 .controls{justify-content:center;gap:20px}
-.record-ring{
-  display:grid;place-items:center;width:68px;height:68px;border-radius:50%;
-  border:3px solid color-mix(in srgb,var(--quiet) 55%,transparent);
-  background:var(--paper);transition:transform .18s
-}
-.record-ring>span{width:54px;height:54px;border-radius:50%;background:var(--red)}
-#stop .record-ring{width:50px;height:50px}
-#stop .record-ring>span{width:24px;height:24px;border-radius:6px}
+#stop{height:46px;padding-inline:19px;gap:8px;font-size:15px;font-weight:550;color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--paper))}
+#stop:hover{background:color-mix(in srgb,var(--red) 14%,var(--paper))}
+#stop svg{width:14px;height:14px;fill:currentColor}
 #pause,#resume{width:46px;height:46px}
 #pause svg,#resume svg{fill:currentColor;width:17px}
 #cancel,.dialog-actions button,.blue,.danger{height:39px;padding:0 18px;font-size:14px}
@@ -141,22 +136,19 @@ progress::-webkit-progress-value{background:var(--tint)}
 .budget::-moz-progress-bar{background:var(--tint)}
 #privacy .budget{margin:12px 0}
 [data-view=draft] .document{align-items:center;overflow-y:auto;justify-content:safe center;padding:20px 24px clamp(70px,12vh,170px)}
-[data-view=draft] #headline{margin:0 auto 16px;width:min(90%,660px)}
-[data-view=draft] #title{text-align:center;font-size:24px;font-weight:600;letter-spacing:-.012em}
-[data-view=draft] .metadata{display:none}
-[data-view=draft] .recorder{flex-direction:column;width:min(100%,760px)}
-[data-view=draft] #wave{width:100%;height:clamp(100px,17vh,172px);margin:clamp(20px,4vh,48px) auto}
-[data-view=draft] #time{font-size:clamp(48px,5.7vw,76px);font-weight:350;letter-spacing:-.048em}
-[data-state=idle] .status{display:none}
-[data-view=draft] .clock{text-align:center}
-[data-view=draft] .status{font-size:14px;min-height:21px}
-[data-view=draft] .controls{min-height:98px}
-[data-view=draft] #start{flex-direction:column;gap:12px;font-size:14px;font-weight:550}
-[data-view=draft] #start:hover{background:none}
-#start:hover .record-ring,#stop:hover .record-ring{transform:scale(1.055)}
-#start:active .record-ring,#stop:active .record-ring{transform:scale(.94)}
-[data-view=draft] #settings{margin-top:clamp(28px,5vh,52px)}
-[data-view=active] .recorder,[data-view=saved] .recorder{
+#paper{display:none}
+[data-view=draft] #paper{display:block;flex:none;width:auto;height:clamp(104px,18vh,168px);margin-bottom:18px;filter:drop-shadow(0 8px 12px #2055941a)}
+[data-view=draft] #headline{margin:0 auto clamp(22px,4vh,36px);width:min(95%,660px)}
+[data-view=draft] #title{text-align:center;font-size:clamp(25px,2.3vw,32px);font-weight:650;letter-spacing:-.025em}
+[data-view=draft] .metadata,[data-view=draft] #wave,[data-view=draft] #time,[data-state=idle] .status{display:none}
+[data-view=draft] .transcriber{flex-direction:column;width:min(100%,760px);flex:none}
+[data-view=draft] .status{font-size:14px;margin:0 0 12px}
+[data-view=draft] .controls{margin-top:clamp(22px,4vh,36px)}
+[data-view=draft] #start{height:52px;min-width:224px;padding:0 27px;gap:10px;font-size:16px;font-weight:600;color:white;background:#0071e3;box-shadow:0 4px 12px #0065d022}
+[data-view=draft] #start:hover{background:#0064ce}
+[data-view=draft] #start svg{width:21px;height:21px;stroke-width:2}
+[data-view=draft] #settings{order:-1}
+[data-view=active] .transcriber,[data-view=saved] .transcriber{
   box-shadow:0 -.5px var(--line);padding:20px var(--gutter) max(22px, env(safe-area-inset-bottom));
   gap:clamp(14px,1.6vw,24px);justify-content:center;min-height:90px;position:relative;flex:none
 }
@@ -168,9 +160,8 @@ progress::-webkit-progress-value{background:var(--tint)}
 [data-view=saved] #settings{order:1;flex:1;justify-content:center;max-width:510px;margin-right:auto;font-size:13px;box-shadow:none;background:var(--fill)}
 [data-view=saved] #settings button{padding-inline:11px}
 [data-view=saved] .controls{order:2}
-[data-view=saved] #start{font-size:14px;height:38px;padding-inline:5px;gap:6px}
-[data-view=saved] #start .record-ring{height:13px;width:13px;border:none}
-[data-view=saved] #start .record-ring>span{width:12px;height:12px}
+[data-view=saved] #start{font-size:14px;height:38px;padding-inline:5px;gap:6px;color:var(--tint);font-weight:550}
+[data-view=saved] #start svg{width:17px;height:17px}
 [data-view=saved] #time{font-size:16px;color:var(--sub)}
 #export{order:3}
 .blue{background:var(--tint);color:#fff;font-weight:550}
@@ -182,7 +173,7 @@ dialog::backdrop{background:#09091230}
 .modal-title{justify-content:space-between;margin-bottom:12px;gap:10px}
 .modal-title .icon{background:var(--fill);width:30px;height:30px}
 .modal-title .icon svg{width:16px;height:16px}
-dialog h2{font-size:20px;letter-spacing:-.02em}
+dialog h2{font-size:20px;text-wrap:balance;letter-spacing:-.02em}
 dialog h3{font-size:15px;margin-top:19px}
 dialog p{font-size:14px;color:var(--sub);margin-top:9px;line-height:1.7;overflow-wrap:anywhere}
 dialog a,#storageLink{color:var(--tint)}
@@ -233,7 +224,7 @@ dialog .option[aria-pressed=true]{background:var(--fill)}
 #endNow{padding:9px 14px;color:var(--red);font-weight:600}
 #toast{position:fixed;z-index:12;bottom:110px;left:50%;transform:translateX(-50%);border-radius:32px;font-size:14px;white-space:normal;width:max-content;max-width:90%;padding:12px 20px;background:var(--text);color:var(--paper);text-align:center;box-shadow:var(--shadow)}
 @media(min-width:821px) and (max-width:1190px){
-  [data-view=saved] .recorder{flex-wrap:wrap;gap:13px}
+  [data-view=saved] .transcriber{flex-wrap:wrap;gap:13px}
   [data-view=saved] #settings{order:5;flex-basis:100%;background:none;padding:0;max-width:none}
   [data-view=saved] .clock{margin-right:auto}
 }
@@ -247,23 +238,22 @@ dialog .option[aria-pressed=true]{background:var(--fill)}
   [data-view=draft] .mobileName{display:block;font-weight:650;letter-spacing:-.5px;font-size:18px;position:absolute;left:50%;transform:translateX(-50%)}
   header,.toolbar,[data-view=draft] .toolbar{min-height:66px}
   .toolbar{gap:9px}
-  .toolbar #guideBtn:not(:only-child){display:none}
-  [data-view=draft] .toolbar #guideBtn{display:inline-flex}
-  [data-view=saved] .recorder{flex-wrap:wrap;gap:11px;padding-block:13px max(13px,env(safe-area-inset-bottom))}
+  #shell:not(.with-sidebar) .toolbar #guideBtn{display:none}
+  [data-view=draft] #shell:not(.with-sidebar) .toolbar #guideBtn{display:inline-flex}
+  [data-view=saved] .transcriber{flex-wrap:wrap;gap:11px;padding-block:13px max(13px,env(safe-area-inset-bottom))}
   [data-view=saved] .clock{margin-right:auto}
   [data-view=saved] #settings{order:5;flex:0 0 100%;max-width:100%;margin:0;box-shadow:none;background:none;padding:0}
   .metadata{font-size:12px}
   .search input{font-size:16px}
-  [data-view=active] .recorder{min-height:76px;padding-block:13px max(13px,env(safe-area-inset-bottom))}
+  [data-view=active] .transcriber{min-height:76px;padding-block:13px max(13px,env(safe-area-inset-bottom))}
 }
 @media(max-width:620px){
   :root{--gutter:19px}
   #headline{margin-top:8px;margin-bottom:12px}
   #title{font-size:22px}
   [data-view=draft] .document{padding-inline:17px;padding-bottom:10vh}
-  [data-view=draft] #title{font-size:21px}
-  [data-view=draft] #time{font-size:clamp(46px,13.5vw,62px)}
-  [data-view=draft] #wave{width:100%;height:clamp(84px,15vh,130px)}
+  [data-view=draft] #title{font-size:24px}
+  [data-view=draft] #paper{height:133px}
   [data-view=draft] #privacyHint{font-size:12px;padding-inline:0}
   #settings{font-size:13px;width:100%;justify-content:center;max-width:440px}
   #settings button,#settings #model,[data-view=saved] #settings button{padding-inline:9px;gap:5px;font-size:13px}
@@ -271,6 +261,7 @@ dialog .option[aria-pressed=true]{background:var(--fill)}
   #settings button svg:first-child{display:none}
   #settings button svg:last-child{width:12px}
   .tools{padding-inline:0;gap:0}
+  #saveTitle{font-size:clamp(16px,4.3vw,20px)}
   #newNote{padding-inline:11px;font-size:13px;gap:5px}
   #newNote svg{width:17px;height:17px}
   #time{font-size:19px}
@@ -283,10 +274,19 @@ dialog .option[aria-pressed=true]{background:var(--fill)}
   .entry time{font-size:12px;display:block;padding:0 6px;line-height:18px}
   .entry textarea,.entry textarea:lang(en){padding:3px 6px;font-size:16px;line-height:1.65;min-height:32px}
   #jump{bottom:95px}
-  [data-view=active] .recorder{gap:8px}
+  [data-view=active] .transcriber{gap:8px}
   [data-state=requesting] #wave,[data-state=loading] #wave,[data-state=stopping] #wave{display:none}
   [data-view=active] .clock{margin-right:auto}
   #toast{bottom:138px}
+}
+@media(max-width:400px){
+  .toolbar{gap:6px;padding-inline:12px}
+  #newNote{padding-inline:10px}
+  #newNote svg{display:none}
+}
+@media(max-width:355px){
+  #newNote{font-size:12px;padding-inline:7px}
+  #stop{padding-inline:12px}
 }
 @media(max-width:376px){
   :root{--gutter:14px}
@@ -294,7 +294,7 @@ dialog .option[aria-pressed=true]{background:var(--fill)}
   #install button{font-size:13px;padding-inline:10px}
   #export svg,#newNote svg{display:none}
   #settings button,#settings #model,[data-view=saved] #settings button{padding-inline:6px;font-size:12px}
-  [data-view=saved] .recorder{gap:6px}
+  [data-view=saved] .transcriber{gap:6px}
   .metadata span:not(:first-child):not(:empty)::before{margin:0 5px}
 }
 @media(prefers-color-scheme:dark){

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="マイクで話した日本語・英語を、ブラウザ内で文字にします。録音ごとに文字起こしをこのブラウザに保存します。">
+  <meta name="description" content="マイクで話した日本語・英語を、ブラウザ内で文字にします。文字起こしはブラウザに保存し、音声は保存しません。">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,12 +17,12 @@
 <body data-view="draft" data-state="idle">
 <div id="shell">
   <div id="shade"></div>
-  <aside id="sidebar" aria-label="録音履歴">
+  <aside id="sidebar" aria-label="文字起こし履歴">
     <header>
       <h1><img src="/mark.svg" width="32" height="32" alt="">Kotonote</h1>
       <button id="hideSidebar" class="icon" aria-label="履歴を閉じる"><i data-lucide="panel-left"></i></button>
     </header>
-    <label class="search"><i data-lucide="search"></i><input type="search" id="search" aria-label="録音名・冒頭を検索" placeholder="録音名・冒頭を検索" autocomplete="off" spellcheck="false"></label>
+    <label class="search"><i data-lucide="search"></i><input type="search" id="search" aria-label="タイトル・冒頭を検索" placeholder="タイトル・冒頭を検索" autocomplete="off" spellcheck="false"></label>
     <div class="groupLabel">文字起こし履歴<span id="total">0</span></div>
     <nav id="history" aria-label="保存した文字起こし"></nav>
     <p id="noHistory">履歴はまだありません</p>
@@ -37,51 +37,70 @@
   </aside>
   <main id="main">
     <div class="toolbar">
-      <button id="sidebarToggle" class="glass icon" aria-label="録音履歴を表示" title="録音履歴を表示" aria-controls="sidebar"><i data-lucide="panel-left"></i></button>
-      <button id="newNote" class="glass" title="別の録音を作成"><i data-lucide="square-pen"></i><span>新規録音</span></button>
+      <button id="sidebarToggle" class="glass icon" aria-label="文字起こし履歴を表示" title="文字起こし履歴を表示" aria-controls="sidebar"><i data-lucide="panel-left"></i></button>
+      <button id="newNote" class="glass" title="新しい文字起こし" aria-label="新しい文字起こし"><i data-lucide="square-pen"></i><span>新しい文字起こし</span></button>
       <span class="mobileName">Kotonote</span>
       <div class="tools glass">
         <button id="copy" disabled class="icon" aria-label="全文をコピー" title="全文をコピー"><i data-lucide="copy"></i></button>
         <button id="download" disabled class="icon" aria-label="書き出す" title="書き出す" aria-haspopup="dialog"><i data-lucide="share"></i></button>
-        <button id="clear" disabled class="icon" aria-label="この録音を削除" title="この録音を削除"><i data-lucide="trash-2"></i></button>
+        <button id="clear" disabled class="icon" aria-label="この文字起こしを削除" title="この文字起こしを削除"><i data-lucide="trash-2"></i></button>
       </div>
       <button id="guideBtn" class="icon glass" aria-label="使い方" title="使い方"><i data-lucide="circle-help"></i></button>
     </div>
     <div id="error" role="alert" hidden><i data-lucide="circle-alert"></i><span></span><button class="icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
     <div id="unsaved" role="alert" hidden><span id="saveError"></span><button id="manageLimit">履歴を整理</button><button id="backup">書き出す</button></div>
     <div id="limitWarning" role="status" hidden><span></span><button id="organize">履歴を整理</button></div>
-    <section id="durationWarning" hidden aria-label="録音の自動停止">
+    <section id="durationWarning" hidden aria-label="文字起こしの自動停止">
       <div>
-        <strong role="alert">録音を続けますか？</strong>
+        <strong role="alert">文字起こしを続けますか？</strong>
         <p>150分が経過しました。あと<span id="remaining" role="timer">30:00</span>で自動停止します。</p>
       </div>
       <button id="endNow">停止</button>
-      <button class="blue" id="extend">録音を続ける</button>
+      <button class="blue" id="extend">文字起こしを続ける</button>
     </section>
     <div class="document">
+      <svg id="paper" viewBox="0 0 200 162" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="sheet" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eff6ff"/></linearGradient>
+          <linearGradient id="bubble" x2=".15" y2="1"><stop stop-color="#45b6ff"/><stop offset="1" stop-color="#0061e5"/></linearGradient>
+        </defs>
+        <g transform="rotate(-10 98 83)">
+          <rect x="48" y="23" width="96" height="119" rx="13" fill="#acd4ff" stroke="#9ac5fc"/>
+        </g>
+        <g transform="rotate(6 104 79)">
+          <rect x="62" y="17" width="98" height="121" rx="13" fill="url(#sheet)" stroke="#bbd7f4"/>
+          <path stroke="#a7c6e9" stroke-width="5" stroke-linecap="round" d="M81 58h60M81 73h60M81 88h60M81 103h29"/>
+          <path stroke="#167fea" stroke-width="6" stroke-linecap="round" d="M81 40h38"/>
+          <path stroke="#167fea" stroke-width="2" stroke-linecap="round" d="M118 96v14"/>
+        </g>
+        <g transform="translate(16 77)">
+          <path fill="url(#bubble)" d="M20 0h42a20 20 0 0 1 20 20v18a20 20 0 0 1-20 20H32L15 69c-2 1-3 0-3-2V56A20 20 0 0 1 0 38V20A20 20 0 0 1 20 0Z"/>
+          <path stroke="white" stroke-linecap="round" stroke-width="4" d="M20 27v4M27 22v14M34 16v26M41 24v10M48 11v36M55 20v18M62 26v6"/>
+        </g>
+      </svg>
       <div id="headline">
-        <input id="title" maxlength="96" aria-label="録音名" autocomplete="off" spellcheck="false" placeholder="新規録音">
+        <input id="title" maxlength="96" aria-label="タイトル" autocomplete="off" spellcheck="false" placeholder="新しい文字起こし">
         <div class="metadata"><span id="date"></span><span id="count">0文字</span><span id="storage" role="status"></span></div>
       </div>
       <section id="text" aria-label="文字起こし" hidden>
         <div id="rows"></div>
-        <p id="hint" hidden>音声を待っています…</p>
+        <p id="hint" hidden>マイクに向かって話すと、ここに文字が表示されます。</p>
         <div id="pending" role="status" hidden></div>
       </section>
       <div id="empty" aria-hidden="true"></div>
       <button id="jump" class="glass" hidden><i data-lucide="arrow-down"></i>最新へ</button>
-      <section class="recorder" aria-label="録音コントロール">
+      <section class="transcriber" aria-label="文字起こしの操作">
         <div class="clock">
-          <div id="time" role="timer" aria-label="録音時間">00:00:00</div>
+          <div id="time" role="timer" aria-label="経過時間">00:00:00</div>
           <div class="status" role="status"><span id="state">待機中</span></div>
         </div>
         <canvas id="wave" aria-hidden="true"></canvas>
         <progress id="progress" max="100" value="0" hidden aria-label="音声認識の準備"></progress>
         <div class="controls">
-          <button id="start" disabled><span class="record-ring"><span></span></span><span class="record-label">録音を開始</span></button>
+          <button id="start" disabled><i data-lucide="mic"></i><span>文字起こしを開始</span></button>
           <button id="pause" class="icon glass" aria-label="一時停止" title="一時停止" hidden><i data-lucide="pause"></i></button>
           <button id="resume" class="icon glass" aria-label="再開" title="再開" hidden><i data-lucide="play"></i></button>
-          <button id="stop" aria-label="停止" title="停止" hidden><span class="record-ring"><span></span></span></button>
+          <button id="stop" aria-label="文字起こしを停止" title="文字起こしを停止" hidden><i data-lucide="square"></i>停止</button>
           <button id="cancel" class="glass" hidden>キャンセル</button>
           <div id="processing" hidden><i data-lucide="loader-circle"></i>処理中</div>
         </div>
@@ -93,7 +112,7 @@
         <button id="export" class="blue" aria-haspopup="dialog" hidden><i data-lucide="download"></i>書き出す</button>
         <p id="notice" hidden></p>
         <button id="privacyHint" aria-haspopup="dialog">
-          <span><i data-lucide="lock-keyhole"></i> 文字と時刻だけをこのブラウザに保存します。<br>音声は保存せず、音声も文字もサーバーに送りません。</span>
+          <span><i data-lucide="lock-keyhole"></i> このブラウザに文字起こしと時刻を保存します。<br>音声は保存せず、音声も文字もサーバーに送りません。</span>
         </button>
       </section>
     </div>
@@ -113,7 +132,7 @@
 <dialog id="privacy" aria-labelledby="privacyTitle">
   <div class="modal-title"><h2 id="privacyTitle">保存とプライバシー</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
   <p>Whisper がこの端末で音声を文字にします。音声は処理後に破棄します。音声も文字もサーバーに送りません。</p>
-  <p>履歴には本文、録音名、時刻、言語などの情報を保存します。保存先はこのブラウザのデータベース（IndexedDB）です。ほかの端末やブラウザには同期しません。</p>
+  <p>履歴には本文、タイトル、時刻、言語などの情報を保存します。保存先はこのブラウザのデータベース（IndexedDB）です。ほかの端末やブラウザには同期しません。</p>
   <h3>履歴の保存容量</h3>
   <progress class="budget" max="100000000" value="0" aria-label="履歴の使用量"></progress>
   <dl aria-live="polite">
@@ -124,26 +143,26 @@
   <p>履歴は80 MBで整理をお知らせし、100 MBを超える分は自動保存しません。履歴を自動で削除することはありません。</p>
   <button id="manage" class="blue" aria-haspopup="dialog">履歴を整理</button>
   <p class="fine">履歴は文字と時刻などのデータ量です。サイト全体はブラウザの推定値で、実際に保存できる量は端末の空き容量にも左右されます。モデルの一時ファイルは別に容量を使うことがあります。</p>
-  <h3>大切な記録は書き出してください</h3>
+  <h3>大切な文字起こしは書き出してください</h3>
   <p>アプリに保存期限はありません。サイトデータの消去や空き容量不足、プライベートブラウズの終了などで履歴が消えることがあります。停止後に「書き出す」から保存できます。</p>
 </dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
   <div class="modal-title"><h2 id="libraryTitle">履歴を整理</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
-  <p>古い順に表示しています。大切な記録は削除する前に書き出してください。</p>
+  <p>古い順に表示しています。大切な文字起こしは削除する前に書き出してください。</p>
   <div id="records"></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="modal-title"><h2 id="guideTitle">Kotonote の使い方</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
-  <h3>録音する</h3>
-  <p>言語、マイク、モデルを選び、赤いボタンを押します。初回はモデルを読み込みます。マイクを許可して「録音中」になったら話してください。内蔵マイクを判別できないときは既定のマイクを使います。</p>
-  <h3>録音しながら読む</h3>
-  <p>約0.6秒の無音、または最長約14秒で区切って文字にします。処理が遅れる場合は停止後も続きます。文字を押して編集できます。タブを閉じたり、端末をスリープさせたりすると録音が中断されます。</p>
-  <h3>録音を分ける</h3>
-  <p>「新規録音」で別の記録を作ります。同じ記録に追記したいときだけ「続きを録音」を押してください。録音名は上部で変更できます。</p>
+  <h3>文字起こしを始める</h3>
+  <p>言語、マイク、モデルを選び、「文字起こしを開始」を押します。初回はモデルを読み込みます。マイクを許可し、「文字起こし中」と表示されたら話してください。内蔵マイクを判別できないときは既定のマイクを使います。</p>
+  <h3>話しながら確認・編集する</h3>
+  <p>約0.6秒の無音か、最長約14秒で区切って文字にします。本文を押すと編集できます。停止後も最後の発話を処理するため、保存画面が出るまでタブを開いたままにしてください。</p>
+  <h3>新しく始める・追記する</h3>
+  <p>「新しい文字起こし」で空のページを開きます。「ここに追記」を押すと、マイクで話した内容が今の本文の末尾に加わります。タイトルは上部で変更できます。</p>
   <h3>停止し忘れを防ぐ</h3>
-  <p>録音開始から150分でお知らせし、応答がなければ180分で自動停止します。「録音を続ける」を押すと、その時点から再び150分後にお知らせします。一時停止中と過去の録音時間は含みません。</p>
+  <p>開始から150分でお知らせし、応答がなければ180分で自動停止します。「文字起こしを続ける」を押すと、その時点から再び150分後にお知らせします。一時停止中の時間と、追記を始める前の時間は含みません。</p>
   <h3>どこに保存される？</h3>
-  <p>文字と時刻はこのブラウザに自動保存します。音声は保存せず、音声も文字もサーバーに送りません。サイトデータの消去や空き容量不足で消えることがあります。大切な記録は書き出してください。</p>
+  <p>文字と時刻はこのブラウザに自動保存します。音声は保存せず、音声も文字もサーバーに送りません。サイトデータの消去や空き容量不足で消えることがあります。大切な文字起こしは書き出してください。</p>
   <button id="storageLink" aria-haspopup="dialog">保存容量を確認する</button>
   <section id="appGuide">
     <h3>アプリとして使う</h3>
@@ -160,9 +179,9 @@
 <dialog id="models" aria-labelledby="modelsTitle">
   <div class="modal-title"><h2 id="modelsTitle">音声認識モデル</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
   <button id="base" class="option" aria-pressed="false"><span>Whisper Base<small>軽量　約95 MB</small></span><i data-lucide="check"></i></button>
-  <button id="small" class="option" aria-pressed="true"><span>Whisper Small<small>標準・長時間の録音向け　約267 MB</small></span><i data-lucide="check"></i></button>
-  <button id="turbo" class="option" aria-pressed="false"><span>Whisper Large v3 Turbo<small>高負荷・短い録音向け　約1.1 GB</small></span><i data-lucide="check"></i></button>
-  <p>選んだモデルだけを初回の録音時に読み込みます。Turbo は多くのメモリを使い、録音時間の数倍かかる場合があります。処理待ちが40件に達すると録音を一時停止します。</p>
+  <button id="small" class="option" aria-pressed="true"><span>Whisper Small<small>標準・長い講義や会議向け　約267 MB</small></span><i data-lucide="check"></i></button>
+  <button id="turbo" class="option" aria-pressed="false"><span>Whisper Large v3 Turbo<small>高負荷・短い発話向け　約1.1 GB</small></span><i data-lucide="check"></i></button>
+  <p>初回は選んだモデルだけを読み込みます。Turbo は多くのメモリを使い、認識に発話時間の数倍かかる場合があります。処理待ちが40件になるとマイク入力を一時停止します。</p>
 </dialog>
 <dialog id="devices" aria-labelledby="devicesTitle">
   <div class="modal-title"><h2 id="devicesTitle">入力マイク</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
@@ -175,11 +194,11 @@
   <button data-export="text" autofocus><i data-lucide="file-text"></i>テキストを保存<span>.txt</span></button>
   <button data-export="time"><i data-lucide="clock-3"></i>時刻付きテキスト<span>.txt</span></button>
   <button data-export="srt"><i data-lucide="captions"></i>字幕<span>.srt</span></button>
-  <p class="fine">保存するのは文字起こしです。音声は含まれません。</p>
+  <p class="fine">ファイルに音声は含まれません。</p>
   <button id="later">今はしない</button>
 </dialog>
 <dialog id="reset" aria-labelledby="resetTitle">
-  <h2 id="resetTitle">この録音を削除しますか？</h2>
+  <h2 id="resetTitle">この文字起こしを削除しますか？</h2>
   <p id="resetInfo"></p>
   <div class="dialog-actions"><button class="close">キャンセル</button><button class="danger" id="confirm">削除</button></div>
 </dialog>

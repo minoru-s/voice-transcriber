@@ -7,7 +7,7 @@ const mark = await readFile(new URL('mark.svg', assets), 'utf8');
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  // Extend the gradient to the corners. Keep the waveform inside the
+  // Extend the gradient to the corners. Keep the speech bubble inside the
   // maskable safe area, a circle with a radius of 40% of the icon width.
   for (const size of [192, 512, 180]) {
     const encoded = await page.evaluate(async ({ size, mark }) => {

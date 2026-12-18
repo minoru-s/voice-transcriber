@@ -60,7 +60,7 @@ try {
   await advance(60);
   await alert.waitFor();
   await advance(29 * 60);
-  assert.equal(await page.innerText('#state'), '録音中');
+  assert.equal(await page.innerText('#state'), '文字起こし中');
   await advance(60);
   await page.waitForSelector('#start:enabled');
   assert.match(await page.innerText('#error'), /180分/);

@@ -3,7 +3,7 @@
   "name": "Kotonote",
   "short_name": "Kotonote",
   "lang": "ja",
-  "description": "マイクで話した日本語と英語をブラウザ内で文字にし、録音ごとに履歴に保存します。",
+  "description": "マイクで話した日本語・英語を端末内で文字にします。文字起こしはブラウザに保存し、音声は保存しません。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

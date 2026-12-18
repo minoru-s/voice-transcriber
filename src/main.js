@@ -1,6 +1,6 @@
 import './style.css';
 import {
-  Check, CircleHelp, CircleAlert, Mic, Pause, Play, LoaderCircle, ChevronDown,
+  Check, CircleHelp, CircleAlert, Mic, Pause, Play, Square, LoaderCircle, ChevronDown,
   Cpu, FileText, Copy, Download, Trash2, LockKeyhole, X, Clock3, Captions,
   PanelLeft, Search, SquarePen, Share, Globe, ArrowDown, createIcons, createElement,
 } from 'lucide';
@@ -14,7 +14,7 @@ import { setupInstall } from './install.js';
 const $ = id => document.getElementById(id);
 const show = (id, visible) => { $(id).hidden = !visible; };
 createIcons({ icons: {
-  Check, CircleHelp, CircleAlert, Mic, Pause, Play, LoaderCircle, ChevronDown,
+  Check, CircleHelp, CircleAlert, Mic, Pause, Play, Square, LoaderCircle, ChevronDown,
   Cpu, FileText, Copy, Download, Trash2, LockKeyhole, X, Clock3, Captions, PanelLeft,
   Search, SquarePen, Share, Globe, ArrowDown,
 }, attrs: {'aria-hidden':'true'} });
@@ -26,7 +26,7 @@ const prefKey = 'kotonote.preferences.v2';
 const narrow = matchMedia('(max-width: 820px)');
 const labels = {
   idle: '待機中', loading: 'モデルを準備中', requesting: 'マイクの許可を確認中',
-  recording: '録音中', paused: '一時停止中', stopping: '最後の音声を処理中',
+  recording: '文字起こし中', paused: '一時停止中', stopping: '最後の発話を処理中',
 };
 let notification, phase = 'idle', capture, controller, timer, elapsedSince, offset;
 let deviceId = '', micName = '内蔵マイク優先', lastEnd = 0, errorDuringRecognition = false;
@@ -71,7 +71,10 @@ function rememberSelection(id) {
 const dateTime = new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const fullDate = new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function displayTitle(record) {
-  return record.title.trim() || dateTime.format(record.createdAt) + ' の録音';
+  const stamp = dateTime.format(record.createdAt);
+  // Only relabel the exact auto-generated title from the previous release.
+  if (!record.title.trim() || record.title === stamp + ' の録音') return '文字起こし ' + stamp;
+  return record.title;
 }
 function sidebar(open) {
   $('shell').classList.toggle('with-sidebar', open);
@@ -104,7 +107,7 @@ function updateBudget(saved) {
   }
   show('limitWarning', bytes >= HISTORY_WARNING && $('unsaved').hidden);
   $('limitWarning').querySelector('span').textContent = '履歴を' + label +
-    ' 使用中です。必要な記録を書き出し、不要な履歴を削除してください。';
+    ' 使用中です。必要な文字起こしを書き出し、不要な履歴を削除してください。';
 }
 function renderHistory() {
   updateBudget(summaries);
@@ -184,7 +187,7 @@ async function switchNote(id) {
     if (dirty && !confirm('未保存の変更があります。書き出さずに移動しますか？')) return;
     const found = id && await getNote(id);
     if (id && !found) {
-      warn('この録音は見つかりません。履歴を更新しました。');
+      warn('この文字起こしは見つかりません。履歴を更新しました。');
       await refreshHistory();
       return;
     }
@@ -192,7 +195,7 @@ async function switchNote(id) {
     warn('');
     $('search').value = '';
     openNote(found || fresh());
-  } catch { warn('録音を開けませんでした。ブラウザのサイトデータ設定をご確認ください。'); }
+  } catch { warn('文字起こしを開けませんでした。ブラウザのサイトデータ設定をご確認ください。'); }
   finally { switching = false; }
 }
 function openNote(record) {
@@ -202,7 +205,7 @@ function openNote(record) {
   lastEnd = offset = note.duration;
   rememberSelection(note.rows.length ? note.id : null);
   $('rows').replaceChildren();
-  $('title').value = note.title;
+  $('title').value = note.rows.length ? displayTitle(note) : note.title;
   $('date').textContent = fullDate.format(note.createdAt);
   $('storage').textContent = note.rows.length ? '保存済み' : '';
   show('unsaved', false);
@@ -265,9 +268,9 @@ function render(next) {
   $('model').querySelector('span').textContent = modelNames[note.model];
   const micLabel = capture?.label || micName;
   $('mic').querySelector('span').textContent = $('mic').title = micLabel;
-  $('start').querySelector('.record-label').textContent = hasRows ? '続きを録音' : '録音を開始';
-  $('start').title = '初回読み込み 約' + modelSizes[note.model];
-  $('notice').textContent = '初回は約1.1 GBを読み込みます。長時間の録音にはSmallをおすすめします。';
+  $('start').querySelector('span').textContent = hasRows ? 'ここに追記' : '文字起こしを開始';
+  $('start').title = hasRows ? '話した内容をこの本文の末尾に追加します' : '初回読み込み 約' + modelSizes[note.model];
+  $('notice').textContent = '初回は約1.1 GBを読み込みます。長い講義や会議にはSmallをおすすめします。';
   show('notice', note.model === 'turbo' && view === 'draft' && idle);
   show('jump', false);
   renderActions();
@@ -337,7 +340,7 @@ function hideDurationWarning() {
 }
 function stopAtLimit() {
   if (!capture || phase === 'stopping') return;
-  warn('録音が180分に達したため、自動停止しました。');
+  warn('180分が経過したため、文字起こしを自動停止しました。');
   void stop();
 }
 function checkDuration() {
@@ -347,7 +350,7 @@ function checkDuration() {
   if (elapsed < warningSeconds) return;
   if ($('durationWarning').hidden) {
     show('durationWarning', true);
-    document.title = '録音を続けますか？ — Kotonote';
+    document.title = '文字起こしを続けますか？ — Kotonote';
   }
   $('remaining').textContent = clock(Math.ceil(stopSeconds - elapsed)).slice(3);
 }
@@ -392,7 +395,7 @@ async function processQueue() {
       errorDuringRecognition = true;
       queue.length = 0;
       dispose();
-      warn('一部の音声を認識できませんでした。ほかのタブを閉じるか、Whisper Base で録音し直してください。');
+      warn('一部の音声を認識できませんでした。ほかのタブを閉じるか、Whisper Base に切り替えてもう一度お話しください。');
       if (phase !== 'stopping') void stop();
     }
     renderActions();
@@ -407,7 +410,7 @@ function enqueue(audio, start, end) {
   if (queue.length === 1) void processQueue();
   if (queue.length >= 40 && phase === 'recording') {
     pause();
-    warn('認識が追いつかないため録音を一時停止しました。残り件数が減ったら再開できます。');
+    warn('認識が追いつかないためマイク入力を一時停止しました。残り件数が減ったら再開できます。');
   }
 }
 
@@ -667,8 +670,8 @@ $('confirm').onclick = async () => {
 function updateExportStatus() {
   const failed = !$('unsaved').hidden;
   const suggest = $('save').classList.contains('suggest');
-  $('saveTitle').textContent = failed ? 'この端末に保存してください' :
-    suggest ? 'この端末にも保存しますか？' : '書き出す';
+  $('saveTitle').textContent = failed ? '文字起こしを端末に保存してください' :
+    suggest ? '文字起こしを端末に保存しますか？' : '文字起こしを書き出す';
   $('saveReason').textContent = failed ? $('saveError').textContent :
     (dirty ? 'このブラウザに保存中です。' : 'このブラウザに保存済みです。') +
     '別のブラウザには引き継がれず、サイトデータを消すと履歴も消えます。';
@@ -693,7 +696,7 @@ $('copy').onclick = async () => {
 $('backup').onclick = $('export').onclick = $('download').onclick = () => exportDialog();
 document.querySelectorAll('[data-export]').forEach(button => {
   button.onclick = () => {
-    download(note.rows, button.dataset.export, note.title);
+    download(note.rows, button.dataset.export, displayTitle(note));
     $('save').close();
   };
 });
@@ -735,7 +738,7 @@ async function initialize() {
   openNote(selected || fresh());
   if (problem) {
     updateBudget(null);
-    warn('履歴にアクセスできません。録音後は必ずファイルに書き出してください。');
+    warn('履歴にアクセスできません。停止後は必ず文字起こしを端末に保存してください。');
   }
   if (legacy) notify('以前の文字起こしを履歴に保存しました');
   installReady();
