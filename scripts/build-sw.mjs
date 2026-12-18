@@ -8,7 +8,9 @@ const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:css|js))"/g
 if (!assets.some(name => name.endsWith('.js')) || !assets.some(name => name.endsWith('.css'))) {
   throw new Error('Missing app entry assets');
 }
-const shell = ['/', ...assets, '/mark.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'));
+const shell = ['/', ...assets, '/manifest.webmanifest', '/rizuno-32.png', '/apple-touch-icon.png',
+  ...manifest.icons.map(icon => icon.src)];
 const template = await readFile('src/sw.js', 'utf8');
 const hash = createHash('sha256').update(template);
 for (const path of shell) hash.update(path === '/' ? html : await readFile('dist' + path));

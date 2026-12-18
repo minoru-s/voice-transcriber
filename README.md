@@ -1,6 +1,6 @@
-# Kotonote
+# Rizuno（リズノ）
 
-[ブラウザで Kotonote を開く](https://kotonote.availability-calendar.workers.dev/)
+[ブラウザで Rizuno を開く](https://kotonote.availability-calendar.workers.dev/)
 
 パソコンのマイクに向かって話した日本語・英語を、ブラウザ内の Whisper が文字にします。利用登録や API キーは不要です。**文字起こしはこのブラウザに自動保存します。音声は保存しません。**
 
@@ -68,6 +68,10 @@ npm run dev
 初回の開発サーバー起動時またはビルド時に、`scripts/prepare.mjs` が **3 モデルすべて**を Hugging Face から取得します。モデルだけで合計約 1.42 GB あり、ビルド時は `dist/` にもコピーされます。通信環境とディスクの空き容量を確認してください。
 
 `scripts/prepare-model.mjs` が固定リビジョンのファイルを取得し、20 MiB を超えるものを分割して SHA-256 を検証します。次回からは検証済みのファイルを再利用します。ブラウザでは Web Worker が分割データを順番に読み、Transformers.js と ONNX Runtime Web で多言語版の量子化モデル（q8）を実行します。
+
+### アプリアイコン
+
+小鳥の位置を調整した原画は [artwork/rizuno.png](artwork/rizuno.png) です。原画を変更したときは Chromium をインストールしてから `node scripts/icons.mjs` を実行すると、タブ、アプリ画面、ホーム画面用の PNG を再生成できます。端末側で切り抜くマスカブルアイコンには、くちばしの先の印まで収まるように余白を加えています。
 
 ### ビルドとテスト
 

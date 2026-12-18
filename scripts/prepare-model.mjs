@@ -122,7 +122,7 @@ Source: ${source}/tree/${revision}
 Base model: https://huggingface.co/openai/${model}
 Base model card license: ${license === 'MIT' ? 'MIT (see below)' : 'Apache-2.0 (see LICENSE-APACHE-2.0.txt)'}
 The ONNX files are split for distribution. Joining the parts in manifest order
-restores the original byte streams. No weights were changed by Kotonote.
+restores the original byte streams. No weights were changed by Rizuno.
 
 Original Whisper license: https://github.com/openai/whisper/blob/main/LICENSE
 

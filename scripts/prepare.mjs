@@ -4,7 +4,7 @@ const packages = ['@huggingface/transformers','@huggingface/tokenizers','@huggin
   'lucide',
   'flatbuffers','long','protobufjs','platform'];
 const parts = [
-  'Kotonote — Third-party notices',
+  'Rizuno — Third-party notices',
   'ONNX Runtime Web\n' + await readFile('scripts/LICENSE-onnxruntime.txt','utf8'),
 ];
 for (const pkg of packages) {

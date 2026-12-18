@@ -235,7 +235,7 @@ dialog .option[aria-pressed=true]{background:var(--fill)}
   :root{--gutter:24px}
   #sidebar{position:absolute;z-index:5;top:0;bottom:0;left:0;width:min(86%,330px);border:0;box-shadow:0 0 35px #0001}
   .with-sidebar #shade{display:block;position:absolute;inset:0;z-index:4;background:#0003}
-  [data-view=draft] .mobileName{display:block;font-weight:650;letter-spacing:-.5px;font-size:18px;position:absolute;left:50%;transform:translateX(-50%)}
+  [data-view=draft] .mobileName{display:flex;align-items:center;gap:7px;font-weight:650;letter-spacing:-.5px;font-size:18px;position:absolute;left:50%;transform:translateX(-50%)}
   header,.toolbar,[data-view=draft] .toolbar{min-height:66px}
   .toolbar{gap:9px}
   #shell:not(.with-sidebar) .toolbar #guideBtn{display:none}

@@ -23,7 +23,7 @@ export function format(rows, mode = 'text') {
 
 export function download(rows, mode, title = '') {
   const now = new Date();
-  const name = 'Kotonote-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) +
+  const name = 'Rizuno-' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) +
     '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
   const a = document.createElement('a');
   const file = new Blob([format(rows, mode) + '\n'], {type: 'text/plain;charset=utf-8'});

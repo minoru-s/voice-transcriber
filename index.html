@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="マイクで話した日本語・英語を、ブラウザ内で文字にします。文字起こしはブラウザに保存し、音声は保存しません。">
-  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="/rizuno-32.png" sizes="32x32" type="image/png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
-  <title>Kotonote — 音声文字起こし</title>
+  <title>Rizuno — 音声文字起こし</title>
   <script type="module" src="/src/main.js"></script>
 </head>
 <body data-view="draft" data-state="idle">
@@ -19,7 +19,7 @@
   <div id="shade"></div>
   <aside id="sidebar" aria-label="文字起こし履歴">
     <header>
-      <h1><img src="/mark.svg" width="32" height="32" alt="">Kotonote</h1>
+      <h1><img src="/rizuno-192.png" width="32" height="32" alt="">Rizuno</h1>
       <button id="hideSidebar" class="icon" aria-label="履歴を閉じる"><i data-lucide="panel-left"></i></button>
     </header>
     <label class="search"><i data-lucide="search"></i><input type="search" id="search" aria-label="タイトル・冒頭を検索" placeholder="タイトル・冒頭を検索" autocomplete="off" spellcheck="false"></label>
@@ -39,7 +39,7 @@
     <div class="toolbar">
       <button id="sidebarToggle" class="glass icon" aria-label="文字起こし履歴を表示" title="文字起こし履歴を表示" aria-controls="sidebar"><i data-lucide="panel-left"></i></button>
       <button id="newNote" class="glass" title="新しい文字起こし" aria-label="新しい文字起こし"><i data-lucide="square-pen"></i><span>新しい文字起こし</span></button>
-      <span class="mobileName">Kotonote</span>
+      <span class="mobileName"><img src="/rizuno-192.png" width="26" height="26" alt="">Rizuno</span>
       <div class="tools glass">
         <button id="copy" disabled class="icon" aria-label="全文をコピー" title="全文をコピー"><i data-lucide="copy"></i></button>
         <button id="download" disabled class="icon" aria-label="書き出す" title="書き出す" aria-haspopup="dialog"><i data-lucide="share"></i></button>
@@ -120,8 +120,8 @@
   </main>
 </div>
 <dialog id="install" aria-labelledby="installTitle">
-  <img src="/mark.svg" width="58" height="58" alt="">
-  <h2 id="installTitle">Kotonote をアプリとして<br>インストールできます</h2>
+  <img src="/rizuno-192.png" width="58" height="58" alt="">
+  <h2 id="installTitle">Rizuno をアプリとして<br>インストールできます</h2>
   <p>アプリのアイコンから、専用のウインドウですぐに文字起こしを始められます。</p>
   <div class="dialog-actions">
     <button class="close" id="installLater" autofocus>キャンセル</button>
@@ -152,7 +152,7 @@
   <div id="records"></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="modal-title"><h2 id="guideTitle">Kotonote の使い方</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
+  <div class="modal-title"><h2 id="guideTitle">Rizuno の使い方</h2><button class="close icon" aria-label="閉じる"><i data-lucide="x"></i></button></div>
   <h3>文字起こしを始める</h3>
   <p>言語、マイク、モデルを選び、「文字起こしを開始」を押します。初回はモデルを読み込みます。マイクを許可し、「文字起こし中」と表示されたら話してください。内蔵マイクを判別できないときは既定のマイクを使います。</p>
   <h3>話しながら確認・編集する</h3>

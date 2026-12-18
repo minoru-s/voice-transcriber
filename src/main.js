@@ -350,7 +350,7 @@ function checkDuration() {
   if (elapsed < warningSeconds) return;
   if ($('durationWarning').hidden) {
     show('durationWarning', true);
-    document.title = '文字起こしを続けますか？ — Kotonote';
+    document.title = '文字起こしを続けますか？ — Rizuno';
   }
   $('remaining').textContent = clock(Math.ceil(stopSeconds - elapsed)).slice(3);
 }

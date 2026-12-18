@@ -36,7 +36,10 @@ try {
     const manifestUrl = document.querySelector('link[rel="manifest"]').href;
     const response = await fetch(manifestUrl);
     const manifest = await response.json();
-    const sizes = await Promise.all(manifest.icons.map(async icon => {
+    const links = [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')]
+      .map(link => ({ src: new URL(link.href).pathname, sizes: link.sizes.value }));
+    const icons = [...manifest.icons, ...links];
+    const sizes = await Promise.all(icons.map(async icon => {
       const image = new Image();
       image.src = icon.src;
       await image.decode();
@@ -44,19 +47,22 @@ try {
     }));
     return {
       scope: registration.scope, script: registration.active.scriptURL, files: cached.flat(),
-      manifest, sizes, type: response.headers.get('content-type'),
+      manifest, icons, sizes, type: response.headers.get('content-type'),
     };
   });
   assert.equal(info.scope, url);
   assert.equal(info.script, url + 'sw.js');
-  assert.equal(info.manifest.name, 'Kotonote');
+  assert.equal(info.manifest.name, 'Rizuno');
+  assert.equal(info.manifest.short_name, 'Rizuno');
+  assert.equal(info.manifest.id, '/');
+  assert.ok(info.manifest.icons.some(icon => icon.purpose === 'maskable'));
   assert.equal(info.manifest.display, 'standalone');
   assert.equal(new URL(info.manifest.start_url, url).href, url);
   assert.equal(new URL(info.manifest.scope, url).href, url);
   assert.match(info.type, /application\/(manifest\+json|json)/);
-  assert.deepEqual(info.sizes, info.manifest.icons.map(icon => icon.sizes));
-  for (const size of ['192x192', '512x512']) assert.ok(info.sizes.includes(size));
-  for (const path of ['/', '/manifest.webmanifest', ...info.manifest.icons.map(icon => icon.src)]) {
+  assert.deepEqual(info.sizes, info.icons.map(icon => icon.sizes));
+  for (const size of ['32x32', '180x180', '192x192', '512x512']) assert.ok(info.sizes.includes(size));
+  for (const path of ['/', '/manifest.webmanifest', ...info.icons.map(icon => icon.src)]) {
     assert.ok(info.files.includes(path), 'Missing from Cache Storage: ' + path);
   }
   assert.ok(!info.files.some(path => path.startsWith('/models/')));
