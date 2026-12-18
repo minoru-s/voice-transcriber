@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+artifacts/
+.env*
+.dev.vars*
+public/models/
+public/licenses.txt
+*.wav
+*.mp3
+*.aac
+*.m4a
+*.webm
+*.aiff
+*.srt
+Kotonote-*.txt
